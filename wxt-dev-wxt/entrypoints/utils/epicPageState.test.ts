@@ -32,7 +32,7 @@ const regionGate =
   `<h2>${REGION_MESSAGE}</h2><a href="/">Back to Store</a></section></div>`;
 
 // The header's sign-in marker (see loginState.ts); server-rendered, so there
-// before the buy button.
+// before the buy button, without which "false" isn't believed.
 const header = (isLoggedIn: boolean) => `<egs-navigation isloggedin="${isLoggedIn}"></egs-navigation>`;
 
 const cloudflareCheck =
@@ -102,6 +102,16 @@ describe('readEpicPage', () => {
     expect(readEpicPage(page(header(false) + buyButton('Get')))).toEqual({ kind: 'signedOut' });
   });
 
+  // Epic's "Page Not Found", and any page before its buy button renders: #159
+  // was paused as signed out on a /site/ page, minutes after claiming.
+  it('does not read a page without a buy button or gate as signed out', () => {
+    const notFound = page(header(false) + '<h1>Page Not Found</h1><a href="/">Back to Store</a>', 'Page Not Found',
+      'https://store.epicgames.com/site/en-US/p/horn-android-5df7e3');
+    expect(readEpicPage(notFound).kind).toBe('unknown');
+    notFound.body.insertAdjacentHTML('beforeend', buyButton('Loading'));
+    expect(readEpicPage(notFound).kind).toBe('signedOut');
+  });
+
   it('reads a signed-in page as it shows', () => {
     expect(readEpicPage(page(header(true) + buyButton('Get'))).kind).toBe('get');
     expect(readEpicPage(page(header(true) + dateOfBirthGate)).kind).toBe('gate');
@@ -155,6 +165,14 @@ describe('describeEpicPage', () => {
   it('names the gate by its heading', () => {
     const doc = page(dateOfBirthGate);
     expect(describeEpicPage(readEpicPage(doc), doc)).toBe('Epic gate "Enter your date of birth to continue"');
+  });
+
+  // #159 and #153 reported 'Epic gate "Back to Store"', the gate's link.
+  it("falls back to the gate's label, never to its link or button", () => {
+    const doc = page(`<section data-testid="content-gate" aria-label="Some message Epic words its own way">` +
+      `<h2>Some message Epic words its own way</h2><a href="/"><span>Back to Store</span></a>` +
+      `<button type="button"><span>Continue to the store</span></button></section>`);
+    expect(describeEpicPage(readEpicPage(doc), doc)).toBe('Epic gate "Some message Epic words its own way"');
   });
 
   it('never copies the security check page, which shows the IP address', () => {

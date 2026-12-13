@@ -73,7 +73,7 @@ export function findButtonByText(root: Document | HTMLElement, text: string): HT
 // free, unowned game — an owned one reads "In Library", which must never be
 // clicked (it hands off to the Epic launcher) — and other "Get" buttons on the
 // page (free add-ons) are not the game's own.
-const EPIC_BUY_BUTTON_SELECTOR = '[data-testid="purchase-cta-button"], button[class*="_sidebarBuyButton_"]';
+export const EPIC_BUY_BUTTON_SELECTOR = '[data-testid="purchase-cta-button"], button[class*="_sidebarBuyButton_"]';
 
 function findEpicBuyButtonsByLabel(root: Document | HTMLElement, label: string): HTMLButtonElement[] {
     const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>(EPIC_BUY_BUTTON_SELECTOR));

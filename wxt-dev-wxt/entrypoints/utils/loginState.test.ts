@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing';
 import { Platforms } from '@/entrypoints/enums/platforms';
 import { getStorageItem } from '@/entrypoints/hooks/useStorage';
@@ -10,8 +10,12 @@ import {
   readPrimeGamingLoginState,
   readLoginState,
   detectLoginState,
+  detectAndRecordLoginState,
   recordLoginState,
 } from './loginState';
+
+const EPIC_SIGNED_OUT_NAV = '<egs-navigation isloggedin="false"></egs-navigation>';
+const EPIC_BUY_BUTTON = '<button class="eds_370_3ezmi30 _sidebarBuyButton_96vuv_33">Loading</button>';
 
 function docFrom(html: string): Document {
   const parsed = new DOMParser().parseFromString(`<body>${html}</body>`, 'text/html');
@@ -24,9 +28,20 @@ describe('readEpicLoginState', () => {
     expect(readEpicLoginState(doc)).toBe(true);
   });
 
-  it('is false when the nav reports a signed-out session', () => {
-    const doc = docFrom('<egs-navigation isloggedin="false"></egs-navigation>');
-    expect(readEpicLoginState(doc)).toBe(false);
+  it('is false when the nav of a product page reports a signed-out session', () => {
+    for (const product of [EPIC_BUY_BUTTON, '<section data-testid="content-gate"></section>', '<output data-testid="content-gate-loading"></output>']) {
+      expect(readEpicLoginState(docFrom(EPIC_SIGNED_OUT_NAV + product))).toBe(false);
+    }
+  });
+
+  // Epic's "Page Not Found" (live, Dec 14 2026); #159's claim tab read one
+  // such page as signed out minutes after claiming.
+  it('is null on a signed-out nav over a page that is no product page', () => {
+    expect(readEpicLoginState(docFrom(`${EPIC_SIGNED_OUT_NAV}<h1>Page Not Found</h1><a href="/">Back to Store</a>`))).toBeNull();
+  });
+
+  it('is true on any page whose nav reports a signed-in session', () => {
+    expect(readEpicLoginState(docFrom('<egs-navigation isloggedin="true"></egs-navigation><h1>Page Not Found</h1>'))).toBe(true);
   });
 
   it('is null while the nav exists but has not hydrated the attribute yet', () => {
@@ -140,8 +155,15 @@ describe('readLoginState', () => {
 
 describe('detectLoginState', () => {
   it('returns immediately once the signal is readable', async () => {
-    const doc = docFrom('<egs-navigation isloggedin="false"></egs-navigation>');
+    const doc = docFrom(EPIC_SIGNED_OUT_NAV + EPIC_BUY_BUTTON);
     expect(await detectLoginState(Platforms.Epic, doc, 1_000)).toBe(false);
+  });
+
+  it("waits for Epic's buy button before it believes a signed-out nav", async () => {
+    const doc = docFrom(EPIC_SIGNED_OUT_NAV);
+    expect(await detectLoginState(Platforms.Epic, doc, 10)).toBeNull();
+    setTimeout(() => doc.body.insertAdjacentHTML('beforeend', EPIC_BUY_BUTTON), 20);
+    expect(await detectLoginState(Platforms.Epic, doc, 2_000)).toBe(false);
   });
 
   it('resolves to null after the timeout when no signal ever appears', async () => {
@@ -157,6 +179,23 @@ describe('detectLoginState', () => {
       doc.body.appendChild(nav);
     }, 20);
     expect(await detectLoginState(Platforms.Epic, doc, 2_000)).toBe(true);
+  });
+});
+
+describe('detectAndRecordLoginState', () => {
+  // The read every Epic page makes on its own, beside the claim's (#159).
+  it('keeps a signed-in Epic account through a page that is no product page', async () => {
+    vi.useFakeTimers();
+    try {
+      fakeBrowser.reset();
+      await recordLoginState(Platforms.Epic, true);
+      const detected = detectAndRecordLoginState(Platforms.Epic, docFrom(`${EPIC_SIGNED_OUT_NAV}<h1>Page Not Found</h1>`));
+      await vi.advanceTimersByTimeAsync(6_000);
+      expect(await detected).toBeNull();
+      expect(await getStorageItem(LOGIN_STATE_KEYS[Platforms.Epic])).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

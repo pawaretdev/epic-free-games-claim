@@ -242,7 +242,9 @@ from the repo root (in `checks.yml`).
   `captchaNotice.ts` (while a captcha waits, epic.content.ts shows a banner at the page's top edge
   and marks the tab title; both go when the captcha does or the script gives up),
   `epicPageState.ts` (what an Epic claim tab shows: "Get", "In Library", a signed-out store (the
-  header's `isloggedin="false"`, read before any gate: there "Get" only leads to Epic's sign-in page,
+  header's `isloggedin="false"`, believed only on a page with a buy button or a content gate, since a
+  page without them can say it to a signed-in user (#159, `readEpicLoginState`), and read before any
+  gate is handed to the user: there "Get" only leads to Epic's sign-in page,
   which ends the script, and the date-of-birth gate is the signed-out one, so the tab sends
   `epicClaimSignedOut` and closes; the background records Epic signed out and drops that game's
   `epicClaimAttempts` entry so the first run after sign-in claims it), one of Epic's full-screen

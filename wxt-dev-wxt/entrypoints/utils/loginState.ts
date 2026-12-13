@@ -1,6 +1,6 @@
 import { Platforms } from "@/entrypoints/enums/platforms.ts";
 import { setStorageItem } from "@/entrypoints/hooks/useStorage.ts";
-import { wait } from "@/entrypoints/utils/helpers.ts";
+import { EPIC_BUY_BUTTON_SELECTOR, wait } from "@/entrypoints/utils/helpers.ts";
 
 // `null` means "the page gave us no usable signal" — it is NOT "logged out".
 // Keeping the two apart is the whole point of this module: a failed read must
@@ -31,10 +31,18 @@ const DETECT_TIMEOUT_MS = 5_000;
 // Epic renders its header as an <egs-navigation> web component and only sets
 // `isloggedin` once that component hydrates, so the element's presence alone
 // proves nothing — the attribute has to exist before we can read a state.
+// "false" pauses Epic's claims, so it counts only on a product page: one with
+// a buy button (any label), a content gate or the gate's spinner. A claim tab
+// on a /site/ page read "false" minutes after claims on the same install
+// (#159); Epic's "Page Not Found" has a header and none of those (signed out,
+// live, Dec 14 2026).
+const EPIC_PRODUCT_PAGE_SELECTOR = `${EPIC_BUY_BUTTON_SELECTOR}, [data-testid^="content-gate"]`;
+
 export function readEpicLoginState(doc: Document): LoginState {
     const attribute = doc.querySelector('egs-navigation')?.getAttribute('isloggedin');
     if (attribute == null) return null;
-    return attribute === 'true';
+    if (attribute === 'true') return true;
+    return doc.querySelector(EPIC_PRODUCT_PAGE_SELECTOR) ? false : null;
 }
 
 // What readSteamLoginState needs from its input: a live Document, or the

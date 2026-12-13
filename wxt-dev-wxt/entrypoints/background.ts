@@ -1316,8 +1316,9 @@ export const background = {
   // getEpicGamesList): its games aren't listed, yet their records stand, or
   // a game already claimed would get a claim tab again once it's back.
   async claimEpicGames(listed: FreeGame[], force: boolean, isComplete: boolean = true) {
-    // Every Epic page records what its header shows, and a claim tab finding
-    // the store signed out records it too (epicClaimSignedOut).
+    // Every Epic page records what its header shows ("signed out" only on a
+    // product page, see readEpicLoginState), and a claim tab finding the store
+    // signed out records it too (epicClaimSignedOut).
     const isSignedOut = async () => (await getStorageItem<LoginState>(LOGIN_STATE_KEYS[Platforms.Epic])) === false;
     const listedKeys = new Set(listed.map((game) => epicProductKey(game.link)));
     // Pruned to what's still free, so the records can't grow forever.

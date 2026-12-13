@@ -1,11 +1,12 @@
-import { findEpicGetButton, isEpicGameOwned } from "@/entrypoints/utils/helpers.ts";
+import { EPIC_BUY_BUTTON_SELECTOR, findEpicGetButton, isEpicGameOwned } from "@/entrypoints/utils/helpers.ts";
 import { scrubText } from "@/entrypoints/utils/diagnosticText.ts";
 import { readEpicLoginState } from "@/entrypoints/utils/loginState.ts";
 
 // What an Epic claim tab is looking at, read from its markup (verified on
 // Epic's live pages and in its store bundle, Nov 30 2026; issue #54):
 // - "get" / "owned": the buy button, ready to claim or saying "In Library"
-// - "signedOut": the store's header says no one is signed in. "Get" then only
+// - "signedOut": the store's header says no one is signed in, on a product
+//   page (elsewhere it proves nothing, see readEpicLoginState). "Get" then only
 //   leads to Epic's sign-in page, which ends the claim, and the date-of-birth
 //   gate is Epic's signed-out one (its pdp-main bundle, Dec 4 2026: signed
 //   in, it asks the account's age controls instead). Nothing to claim here.
@@ -33,7 +34,6 @@ export type EpicPageState =
 
 export type EpicUserCheck = Extract<EpicPageState, { kind: "gate" | "securityCheck" }>;
 
-const BUY_BUTTON_SELECTOR = 'button[class*="_sidebarBuyButton_"], [data-testid="purchase-cta-button"]';
 const CONTENT_GATE_SELECTOR = 'section[data-testid="content-gate"]';
 const GATE_LOADING_SELECTOR = '[data-testid="content-gate-loading"]';
 // Not Cloudflare's /cdn-cgi/challenge-platform/ scripts: it injects those
@@ -117,22 +117,23 @@ function isRegionGate(gate: HTMLElement): boolean {
 
 // The gate's message ("Enter your date of birth to continue"): its first
 // line of text that isn't the game's title (the dialog's label, also on its
-// card) or a field's placeholder.
+// card), a field's placeholder or a link's or button's ("Back to Store",
+// #159). With none, the label: it can be the message itself.
 function gateHeading(gate: HTMLElement): string {
-    const title = (gate.getAttribute("aria-label") ?? "").trim();
-    const heading = leafTexts(gate).find((text) => text !== title && text.length >= MIN_HEADING_LENGTH);
-    return clean(heading ?? "");
+    const label = (gate.getAttribute("aria-label") ?? "").trim();
+    const heading = leafTexts(gate).find((text) => text !== label && text.length >= MIN_HEADING_LENGTH);
+    return clean(heading ?? label);
 }
 
 function leafTexts(root: HTMLElement): string[] {
     return Array.from(root.querySelectorAll<HTMLElement>("*"))
-        .filter((element) => element.children.length === 0)
+        .filter((element) => element.children.length === 0 && element.closest("a, button") === null)
         .map((element) => (element.textContent ?? "").replace(/\s+/g, " ").trim())
         .filter((text) => text.length > 0);
 }
 
 function buyButtonLabel(doc: Document): string | null {
-    const button = doc.querySelector<HTMLElement>(BUY_BUTTON_SELECTOR);
+    const button = doc.querySelector<HTMLElement>(EPIC_BUY_BUTTON_SELECTOR);
     return button ? clean(button.textContent ?? "") : null;
 }
 

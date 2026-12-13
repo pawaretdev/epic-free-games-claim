@@ -105,6 +105,15 @@
   "freeGamesTab": {
     "message": "Giochi gratuiti"
   },
+  "claimedTab": {
+    "message": "Riscattati"
+  },
+  "claimedEmpty": {
+    "message": "Nessun gioco riscattato finora."
+  },
+  "claimedUnlistedHint": {
+    "message": "I giochi riscattati prima dell'aggiunta di questo elenco non sono mostrati."
+  },
   "autoClaimSwitch": {
     "message": "Riscatto automatico"
   },

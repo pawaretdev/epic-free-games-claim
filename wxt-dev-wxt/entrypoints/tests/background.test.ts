@@ -5462,6 +5462,40 @@ describe('pending codes a content script or the popup changes', () => {
   });
 });
 
+describe('a claim a tab confirmed', () => {
+  const confirm = (data: unknown, url: string) =>
+    Object.create(background).handleMessage({ target: 'background', action: 'claimConfirmed', data }, { url } as never);
+
+  beforeEach(() => {
+    fakeBrowser.reset();
+  });
+
+  it('is counted and listed with the stored game, also when two tabs confirm at once', async () => {
+    await setStorageItem('steamGames', [{ title: 'Gunslinger', platform: Platforms.Steam, link: 'https://store.steampowered.com/app/204450/', img: 'a.png' }]);
+    await setStorageItem('indieGalaGames', [{ title: 'Leaper', platform: Platforms.IndieGala, link: 'https://freebies.indiegala.com/leaper', img: 'b.png' }]);
+
+    await Promise.all([
+      confirm({ platform: Platforms.Steam }, 'https://store.steampowered.com/app/204450/Gunslinger/?snr=1'),
+      confirm({ platform: Platforms.IndieGala }, 'https://freebies.indiegala.com/leaper'),
+    ]);
+
+    expect(await getStorageItem('counter')).toBe(2);
+    const history = await getStorageItem<{ title: string }[]>('claimHistory');
+    expect(history?.map((game) => game.title).sort()).toEqual(['Gunslinger', 'Leaper']);
+  });
+
+  it('still counts when its game is no longer listed', async () => {
+    await confirm({ platform: Platforms.Epic }, 'https://store.epicgames.com/p/julai');
+    expect(await getStorageItem('counter')).toBe(1);
+  });
+
+  it('stays listed when "Claim now" clears the stores\' lists', async () => {
+    await confirm({ platform: Platforms.Epic }, 'https://store.epicgames.com/p/julai');
+    await Object.create(background).clearGamesList();
+    expect(await getStorageItem('claimHistory')).toHaveLength(1);
+  });
+});
+
 // Issue #116: a claim tab on Steam's age check asks the background to press
 // the page's own View Page button.
 describe("a Steam claim tab on Steam's age check", () => {

@@ -2,6 +2,7 @@ import './App.css';
 import {useEffect} from "react";
 import {markBadgeSeen} from "@/entrypoints/utils/runResult.ts";
 import {useStorage} from "@/entrypoints/hooks/useStorage.ts";
+import ClaimedList from "@/entrypoints/components/ClaimedList.tsx";
 import GamesList from "@/entrypoints/components/GamesList.tsx";
 import {ActiveTabs} from "@/entrypoints/enums/activeTabs.ts";
 import Settings from "@/entrypoints/components/Settings.tsx";
@@ -65,9 +66,14 @@ function App() {
                     {t("freeGamesTab")}
                     {tabNewCount > 0 && <span className="tab-count">{tabNewCount}</span>}
                 </button>
+                <button type="button" onClick={() => setActiveTab(ActiveTabs.CLAIMED)}
+                        className={activeTab === ActiveTabs.CLAIMED ? 'active' : ''}
+                        aria-current={activeTab === ActiveTabs.CLAIMED ? 'page' : undefined}>{t("claimedTab")}
+                </button>
             </nav>
             {activeTab === ActiveTabs.MAIN && <Settings newGamesCount={newGames.count}/>}
             {activeTab === ActiveTabs.FREE_GAMES && <GamesList freeGames={freeGames} newGames={newGames}/>}
+            {activeTab === ActiveTabs.CLAIMED && <ClaimedList/>}
             <Footer/>
         </div>
     );

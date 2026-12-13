@@ -171,6 +171,7 @@ import {scrubText} from "@/entrypoints/utils/diagnosticText.ts";
 import {t} from "@/entrypoints/utils/i18n.ts";
 import {markWhatsNewSeen} from "@/entrypoints/utils/whatsNew.ts";
 import {WELCOME_PENDING_KEY, WELCOME_URL} from "@/entrypoints/utils/welcome.ts";
+import {claimedGame, parseConfirmedClaim, recordClaim} from "@/entrypoints/utils/claimHistory.ts";
 import {withSiteLanguage} from "@/entrypoints/utils/siteLanguage.ts";
 import {
   CLAIM_TAB_SPACING_MS,
@@ -1109,6 +1110,11 @@ export const background = {
       // the game comes from the tab's own address, as above.
       const key = sender?.url ? epicProductKey(sender.url) : null;
       if (key) await this.addEpicProductKey(EPIC_CLAIMED_KEY, key);
+    } else if (request.action === "claimConfirmed") {
+      const claim = parseConfirmedClaim(request.data);
+      if (!claim) return;
+      const listed = await getStorageItem<FreeGame[]>(GAME_LIST_KEYS[claim.platform]);
+      await recordClaim(claimedGame(claim, sender?.url ?? "", listed ?? []));
     } else if (request.action === "pendingRedemption") {
       return await this.changePendingRedemptions(request.data);
     } else if (request.action === "wheelSignedOut") {

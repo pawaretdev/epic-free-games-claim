@@ -27,7 +27,7 @@ via `browser.runtime` message passing. There is **no server** — all logic is c
 | **Steam content** | `entrypoints/steam.content.ts` | Runs on `store.steampowered.com/*`. Scrapes `-100%` free games, drives add-to-account (special-cases Steam's `javascript:addToCart()` URL via a background message). |
 | **Popup UI** | `entrypoints/popup/` + `components/` | React 19 popup: `Settings`, `GamesList`/`GameCard`, `PopupHeader`, `FrequencySelect`, `AutoClaimSwitch`, `ManualClaimBtn`, `ReviewPrompt`/`SponsorMilestonePrompt`, `Footer`. |
 | **Storage layer** | `entrypoints/hooks/useStorage.ts` | `useStorage` React hook + `get/set/merge` helpers over WXT `storage`. Namespaces keys as `local:<key>`. |
-| **Helpers** | `entrypoints/utils/helpers.ts` | DOM polling (`waitForElement`), randomized `realClick`, iframe clicking, `incrementCounter`. |
+| **Helpers** | `entrypoints/utils/helpers.ts` | DOM polling (`waitForElement`), randomized `realClick`, iframe clicking. |
 | **Types / enums** | `entrypoints/types/`, `entrypoints/enums/` | Shared models (`FreeGame`, `EpicSearchResponse`, …) and enums (`ClaimFrequency`, `Platforms`, `StorageValues`, `ActiveTabs`). |
 
 ## Data flow — a claim cycle
@@ -44,7 +44,7 @@ via `browser.runtime` message passing. There is **no server** — all logic is c
 5. **Claim:** for each new game, `openTabAndSendActionToContent(link, "claimGames")` opens a
    tab, waits for load, and messages the content script to click through the claim UI.
    A 10s spacer separates claims. Badge text shows the count.
-6. **Counter:** content scripts call `incrementCounter()` → `merge` into `counter` storage.
+6. **Counter:** content scripts call `confirmClaim()`; the background raises `counter` and adds the game to `claimHistory` (`claimHistory.ts`), which the popup's Claimed tab lists.
 
 ## State management & persistence
 

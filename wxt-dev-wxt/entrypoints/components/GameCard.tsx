@@ -31,7 +31,7 @@ function CardImage({img}: {img: string}) {
 
     const classes = [isFallback && "is-fallback", !isLoaded && "is-loading"].filter(Boolean).join(" ");
     return (
-        <img ref={imageRef} className={classes || undefined} src={src} alt="" decoding="async"
+        <img ref={imageRef} className={classes || undefined} src={src} alt="" decoding="async" loading="lazy"
              onLoad={() => setIsLoaded(true)}
              onError={() => {
                  if (!isFallback) setAttempt(attempt + 1);
@@ -41,6 +41,8 @@ function CardImage({img}: {img: string}) {
 
 interface GameCardProps {
     game: FreeGame;
+    // Instead of the store and the free-until date (see ClaimedList).
+    meta?: string;
     // Not shown in the popup before (see useNewGames).
     isNew?: boolean;
     // List-only mode: an "Open" link to the store's page (see canOpenFromCard)
@@ -53,7 +55,7 @@ interface GameCardProps {
 
 // The link and the Open and Claim buttons sit side by side: a button inside
 // the link would be invalid markup, and its click would open the page too.
-function GameCard({game, isNew = false, canOpen = false, canClaim = false, isRunning = false}: GameCardProps) {
+function GameCard({game, meta, isNew = false, canOpen = false, canClaim = false, isRunning = false}: GameCardProps) {
     const titleId = useId();
     // The background claims in a tab of its own and never answers when it's
     // done, so the click is only shown as started. The card says "In
@@ -80,7 +82,7 @@ function GameCard({game, isNew = false, canOpen = false, canClaim = false, isRun
                         {isNew && <> <span className="game-new">{t("gameNewTag")}</span></>}
                     </p>
                     <p className="game-meta">
-                        {gameMetaLine(game)}
+                        {meta ?? gameMetaLine(game)}
                         {game.claimed && <> · <span className="game-claimed">{claimedLabel(game)}</span></>}
                         {game.unavailable && !game.claimed && <> · {t("gameUnavailableRegion")}</>}
                     </p>

@@ -105,6 +105,15 @@
   "freeGamesTab": {
     "message": "Jeux gratuits"
   },
+  "claimedTab": {
+    "message": "Récupérés"
+  },
+  "claimedEmpty": {
+    "message": "Aucun jeu récupéré pour le moment."
+  },
+  "claimedUnlistedHint": {
+    "message": "Les jeux récupérés avant l’ajout de cette liste n’apparaissent pas."
+  },
   "autoClaimSwitch": {
     "message": "Récupération auto"
   },

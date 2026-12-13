@@ -55,6 +55,9 @@ describe('recordSteamKeyResult', () => {
     expect(await getStorageItem(LAST_STEAM_KEY_KEY)).toEqual(expect.objectContaining({ title: 'Some Game', outcome: 'activated' }));
     expect(await getStorageItem(PENDING_REDEMPTIONS_STORAGE_KEY)).toEqual([]);
     expect(await getStorageItem('counter')).toBe(1);
+    const history = await getStorageItem('claimHistory');
+    expect(history).toEqual([expect.objectContaining({ platform: 'Steam', title: 'Some Game' })]);
+    expect(JSON.stringify(history)).not.toContain('AAAAA');
   });
 
   it('counts a game the account already owned as done, but not as claimed', async () => {

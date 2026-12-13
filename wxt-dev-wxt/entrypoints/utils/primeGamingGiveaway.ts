@@ -319,7 +319,7 @@ export function findGetGameButton(doc: Document): HTMLButtonElement | null {
       ?? findButtonByText(doc, 'Get game');
 }
 
-function claimPagePath(url: string): string {
+export function claimPagePath(url: string): string {
   return new URL(url).pathname.replace(/\/$/, '').replace(/\/details$/, '');
 }
 

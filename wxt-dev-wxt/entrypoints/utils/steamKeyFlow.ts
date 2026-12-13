@@ -1,5 +1,7 @@
 import { getStorageItem, setStorageItem } from "@/entrypoints/hooks/useStorage.ts";
-import { incrementCounter } from "@/entrypoints/utils/helpers.ts";
+import { Platforms } from "@/entrypoints/enums/platforms.ts";
+import { MAX_TITLE_LENGTH, recordClaim } from "@/entrypoints/utils/claimHistory.ts";
+import { scrubText } from "@/entrypoints/utils/diagnosticText.ts";
 import {
   fetchGameplayGifts,
   GiftKey,
@@ -92,7 +94,11 @@ export async function recordSteamKeyResult(report: SteamKeyReport): Promise<"don
     const record: SteamKeyRecord = { title, outcome: report.outcome, at: new Date().toISOString() };
     await setStorageItem(LAST_STEAM_KEY_KEY, record);
     await dropPendingRedemption(report.key);
-    if (report.outcome === "activated") await incrementCounter();
+    if (report.outcome === "activated") {
+      // Steam's answer names the game but gives no page for it.
+      const link = `https://store.steampowered.com/search/?term=${encodeURIComponent(title)}`;
+      await recordClaim({ platform: Platforms.Steam, title: scrubText(title, MAX_TITLE_LENGTH), link, img: "/icon/128.png", claimedAt: record.at });
+    }
     return "done";
   }
   await savePendingRedemption({

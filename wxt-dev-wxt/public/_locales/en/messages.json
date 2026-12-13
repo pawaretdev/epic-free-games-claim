@@ -113,11 +113,23 @@
   },
   "settingsTab": {
     "message": "Settings",
-    "description": "First of the two tabs at the top of the popup. Each tab gets half of the popup's 360 px width."
+    "description": "First of the three tabs at the top of the popup. The tabs share the popup's 360 px width."
   },
   "freeGamesTab": {
     "message": "Free Games",
-    "description": "Second of the two tabs at the top of the popup: the games that are free now. Each tab gets half of the popup's 360 px width."
+    "description": "Second of the three tabs at the top of the popup: the games that are free now. The tabs share the popup's 360 px width."
+  },
+  "claimedTab": {
+    "message": "Claimed",
+    "description": "Third of the three tabs at the top of the popup: the games the extension has claimed. The tabs share the popup's 360 px width."
+  },
+  "claimedEmpty": {
+    "message": "No claimed games yet.",
+    "description": "Claimed tab, when the extension hasn't claimed a game since the list was added."
+  },
+  "claimedUnlistedHint": {
+    "message": "Games claimed before this list was added aren't shown.",
+    "description": "Claimed tab, under the list: why it holds fewer games than the count in the popup's header."
   },
   "autoClaimSwitch": {
     "message": "Auto-claim",

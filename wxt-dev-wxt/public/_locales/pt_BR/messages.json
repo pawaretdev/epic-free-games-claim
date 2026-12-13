@@ -105,6 +105,15 @@
   "freeGamesTab": {
     "message": "Jogos grátis"
   },
+  "claimedTab": {
+    "message": "Resgatados"
+  },
+  "claimedEmpty": {
+    "message": "Nenhum jogo resgatado ainda."
+  },
+  "claimedUnlistedHint": {
+    "message": "Os jogos resgatados antes da criação desta lista não aparecem."
+  },
   "autoClaimSwitch": {
     "message": "Resgate automático"
   },

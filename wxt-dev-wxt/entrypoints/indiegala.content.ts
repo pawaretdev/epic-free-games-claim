@@ -2,7 +2,7 @@ import { oncePerPageRun } from "@/entrypoints/utils/oncePerPageRun.ts";
 import { browser } from "wxt/browser";
 import { FreeGamesResponse } from "@/entrypoints/types/freeGamesResponse.ts";
 import { Platforms } from "@/entrypoints/enums/platforms.ts";
-import { closeCurrentTab, onClaimMessage } from "@/entrypoints/utils/contentMessaging.ts";
+import { closeCurrentTab, confirmClaim, onClaimMessage } from "@/entrypoints/utils/contentMessaging.ts";
 import { detectAndRecordLoginState } from "@/entrypoints/utils/loginState.ts";
 import {
     claimFreebie,
@@ -10,7 +10,7 @@ import {
     extractProductId,
     fetchFreebies,
 } from "@/entrypoints/utils/indieGalaGiveaway.ts";
-import { findAdultCheckConfirm, getRndInteger, incrementCounter, realClick, wait, waitForPageLoad } from "@/entrypoints/utils/helpers.ts";
+import { findAdultCheckConfirm, getRndInteger, realClick, wait, waitForPageLoad } from "@/entrypoints/utils/helpers.ts";
 import { runtimeContentScriptOptions } from "@/entrypoints/utils/runtimeContentScripts.ts";
 
 const { matches, runAt, allFrames, registration } = runtimeContentScriptOptions('indiegala');
@@ -94,7 +94,7 @@ export default defineContentScript({
             const outcome = await claimFreebie(productId, slug, csrfToken);
             // Reported before the counter, which can fail on its own.
             await reportClaim(outcome);
-            if (outcome === "claimed") await incrementCounter();
+            if (outcome === "claimed") await confirmClaim({ platform: Platforms.IndieGala });
         }
 
         // Tells the background whether this freebie is done (see

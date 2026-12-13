@@ -105,6 +105,15 @@
   "freeGamesTab": {
     "message": "Game miễn phí"
   },
+  "claimedTab": {
+    "message": "Đã nhận"
+  },
+  "claimedEmpty": {
+    "message": "Chưa có game nào được nhận."
+  },
+  "claimedUnlistedHint": {
+    "message": "Các game đã nhận trước khi có danh sách này sẽ không hiển thị."
+  },
   "autoClaimSwitch": {
     "message": "Tự động nhận"
   },

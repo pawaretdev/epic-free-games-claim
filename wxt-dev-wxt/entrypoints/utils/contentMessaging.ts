@@ -1,5 +1,6 @@
 import { browser } from "wxt/browser";
 import { MessageRequest } from "@/entrypoints/types/messageRequest.ts";
+import type { ConfirmedClaim } from "@/entrypoints/utils/claimHistory.ts";
 
 // Both store content scripts (Epic, Steam) respond to the same two background
 // actions. Centralize the target/action routing here so each store script only
@@ -27,4 +28,15 @@ export function onClaimMessage(handlers: {
 // account-linking redirect).
 export async function closeCurrentTab(): Promise<void> {
     await browser.runtime.sendMessage({ target: "background", action: "closeTab" });
+}
+
+// Each confirmed claim, once: the background counts it and adds it to the
+// Claimed tab (see claimHistory.ts). It does the writing, so two tabs
+// confirming at once both count. Never throws: what follows must still run.
+export async function confirmClaim(claim: ConfirmedClaim): Promise<void> {
+    try {
+        await browser.runtime.sendMessage({ target: "background", action: "claimConfirmed", data: claim });
+    } catch (error: unknown) {
+        console.error("[claimer] Could not record the claim:", error);
+    }
 }

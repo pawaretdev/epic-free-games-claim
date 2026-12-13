@@ -105,6 +105,15 @@
   "freeGamesTab": {
     "message": "免费游戏"
   },
+  "claimedTab": {
+    "message": "已领取"
+  },
+  "claimedEmpty": {
+    "message": "还没有已领取的游戏。"
+  },
+  "claimedUnlistedHint": {
+    "message": "此列表添加之前领取的游戏不会显示。"
+  },
   "autoClaimSwitch": {
     "message": "自动领取"
   },

@@ -105,6 +105,15 @@
   "freeGamesTab": {
     "message": "Juegos gratis"
   },
+  "claimedTab": {
+    "message": "Reclamados"
+  },
+  "claimedEmpty": {
+    "message": "Aún no hay juegos reclamados."
+  },
+  "claimedUnlistedHint": {
+    "message": "Los juegos reclamados antes de que existiera esta lista no aparecen."
+  },
   "autoClaimSwitch": {
     "message": "Auto-reclamar"
   },

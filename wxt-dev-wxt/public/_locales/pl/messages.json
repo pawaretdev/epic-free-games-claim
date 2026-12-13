@@ -141,6 +141,15 @@
   "freeGamesTab": {
     "message": "Darmowe gry"
   },
+  "claimedTab": {
+    "message": "Odebrane"
+  },
+  "claimedEmpty": {
+    "message": "Nie ma jeszcze odebranych gier."
+  },
+  "claimedUnlistedHint": {
+    "message": "Gry odebrane przed dodaniem tej listy nie są pokazywane."
+  },
   "autoClaimSwitch": {
     "message": "Automatyczne odbieranie"
   },

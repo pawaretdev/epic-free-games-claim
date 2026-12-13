@@ -3,7 +3,7 @@ import {getStorageItem} from "@/entrypoints/hooks/useStorage.ts";
 import {FreeGame} from "@/entrypoints/types/freeGame.ts";
 import { oncePerPageRun } from "@/entrypoints/utils/oncePerPageRun";
 import {Platforms} from "@/entrypoints/enums/platforms.ts";
-import {closeCurrentTab, onClaimMessage} from "@/entrypoints/utils/contentMessaging.ts";
+import {closeCurrentTab, confirmClaim, onClaimMessage} from "@/entrypoints/utils/contentMessaging.ts";
 import {detectAndRecordLoginState} from "@/entrypoints/utils/loginState.ts";
 import {isEpicIosGiveaway} from "@/entrypoints/utils/epicGames.ts";
 import {HealthDetailKey, HealthProblem} from "@/entrypoints/utils/health.ts";
@@ -33,7 +33,6 @@ import {
     getRndInteger,
     wait,
     waitForPageLoad,
-    incrementCounter,
     realClick,
     findButtonByText,
     countEpicOwnedButtons,
@@ -198,7 +197,7 @@ export default defineContentScript({
             isClaimOver = true;
             await finishEpicClaim(claimed, isCaptchaUp(), {
                 recordClaimed: async () => {
-                    await incrementCounter();
+                    await confirmClaim({platform: Platforms.Epic});
                     await markClaimed();
                     await reportHealth(undefined, undefined, describeCheckout());
                     console.log('[claimer] Claim completed');

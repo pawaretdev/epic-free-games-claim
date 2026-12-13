@@ -105,6 +105,15 @@
   "freeGamesTab": {
     "message": "免費遊戲"
   },
+  "claimedTab": {
+    "message": "已領取"
+  },
+  "claimedEmpty": {
+    "message": "還沒有已領取的遊戲。"
+  },
+  "claimedUnlistedHint": {
+    "message": "此清單加入之前領取的遊戲不會顯示。"
+  },
   "autoClaimSwitch": {
     "message": "自動領取"
   },

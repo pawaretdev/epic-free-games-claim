@@ -4,7 +4,7 @@ import {FreeGame} from "@/entrypoints/types/freeGame.ts";
 import {Platforms} from "@/entrypoints/enums/platforms.ts";
 import {FreeGamesResponse} from "@/entrypoints/types/freeGamesResponse.ts";
 import {setStorageItem} from "@/entrypoints/hooks/useStorage.ts";
-import {closeCurrentTab, onClaimMessage} from "@/entrypoints/utils/contentMessaging.ts";
+import {closeCurrentTab, confirmClaim, onClaimMessage} from "@/entrypoints/utils/contentMessaging.ts";
 import {detectAndRecordLoginState} from "@/entrypoints/utils/loginState.ts";
 import {MessageRequest} from "@/entrypoints/types/messageRequest.ts";
 import {readSteamKeyResult, SteamKeyResult} from "@/entrypoints/utils/steamKeyActivation.ts";
@@ -17,7 +17,6 @@ import {
 } from "@/entrypoints/utils/steamAgeCheck.ts";
 import type {HealthProblem} from "@/entrypoints/utils/health.ts";
 import {
-    incrementCounter,
     waitForAllElements,
     waitForElement,
     waitForPageLoad
@@ -232,7 +231,7 @@ export default defineContentScript({
             }
             const outcome = parseSteamFreeLicenseOutcome(answer);
             if (outcome === "sent") {
-                await incrementCounter();
+                await confirmClaim({platform: Platforms.Steam});
                 await reportHealth();
             } else if (outcome === "no-form") {
                 await reportHealth("changed", "no free-license form for Add to Account");

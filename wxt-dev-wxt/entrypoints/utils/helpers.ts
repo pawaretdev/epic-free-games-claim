@@ -1,5 +1,3 @@
-import {getStorageItem, setStorageItem} from "@/entrypoints/hooks/useStorage.ts";
-
 export function getRndInteger(min: number, max: number) {
     return Math.floor(Math.random() * (max - min + 1) ) + min;
 }
@@ -171,8 +169,4 @@ export function readCounter(stored: unknown): number {
     if (typeof stored === "number") return stored;
     if (!Array.isArray(stored)) return 0;
     return stored.reduce((sum: number, item) => sum + (typeof item === "number" ? item : 0), 0);
-}
-
-export async function incrementCounter(value: number = 1) {
-    await setStorageItem("counter", readCounter(await getStorageItem<unknown>("counter")) + value);
 }

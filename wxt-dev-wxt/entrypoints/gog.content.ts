@@ -3,12 +3,13 @@ import {browser} from "wxt/browser";
 import {FreeGamesResponse} from "@/entrypoints/types/freeGamesResponse.ts";
 import {Platforms} from "@/entrypoints/enums/platforms.ts";
 import {setStorageItem} from "@/entrypoints/hooks/useStorage.ts";
-import {closeCurrentTab, onClaimMessage} from "@/entrypoints/utils/contentMessaging.ts";
+import {closeCurrentTab, confirmClaim, onClaimMessage} from "@/entrypoints/utils/contentMessaging.ts";
+import {EXTERNAL_PLATFORM_STORE_NAMES} from "@/entrypoints/utils/primeGamingGiveaway.ts";
 import {recordLoginState} from "@/entrypoints/utils/loginState.ts";
 import {claimGiveaway, fetchGiveaway, fetchOwnedGameIds, hasRedeemSuccessScreen, readGogSession, waitForRedeemConfirmation} from "@/entrypoints/utils/gogGiveaway.ts";
 import {extractRedeemCodeParam, extractRedeemTitleParam, findButtonByAnyText, setControlledInputValue, submitRedeemCode} from "@/entrypoints/utils/redeemCode.ts";
 import {recordRedeemFallback, removePendingRedemption} from "@/entrypoints/utils/pendingRedemptions.ts";
-import {incrementCounter, realClick, wait, waitForElement, waitForPageLoad} from "@/entrypoints/utils/helpers.ts";
+import {realClick, wait, waitForElement, waitForPageLoad} from "@/entrypoints/utils/helpers.ts";
 import {runtimeContentScriptOptions} from "@/entrypoints/utils/runtimeContentScripts.ts";
 
 // Confirmed live: redeeming is two steps — "Continue" previews the code's
@@ -103,7 +104,7 @@ export default defineContentScript({
                 );
 
                 if (isRedeemed) {
-                    await incrementCounter();
+                    await confirmClaim({platform: Platforms.PrimeGaming, title, store: EXTERNAL_PLATFORM_STORE_NAMES.GOG});
                     // Clears any earlier failed attempt's leftover entry for
                     // this same code, now that it's actually been redeemed.
                     await removePendingRedemption(code);
@@ -179,7 +180,7 @@ export default defineContentScript({
             await recordLoginState(Platforms.GOG, true);
             // "already-claimed" is a success for the user but not a new game, so
             // it must not inflate the claimed counter.
-            if (outcome === "claimed") await incrementCounter();
+            if (outcome === "claimed") await confirmClaim({platform: Platforms.GOG});
             await closeCurrentTab();
         }
     },

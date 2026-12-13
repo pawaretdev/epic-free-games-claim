@@ -5,6 +5,7 @@ import { HealthError, HealthProblem } from "@/entrypoints/utils/health.ts";
 import { Platforms } from "@/entrypoints/enums/platforms.ts";
 import { LoginState } from "@/entrypoints/utils/loginState.ts";
 import { PendingRedemption } from "@/entrypoints/utils/pendingRedemptions.ts";
+import type { ClaimedGame } from "@/entrypoints/utils/claimHistory.ts";
 import { ClaimProgress } from "@/entrypoints/utils/claimProgress.ts";
 
 // Short copy the popup builds from stored data, kept here so it can be tested.
@@ -84,6 +85,11 @@ export function gameDateLabel(game: FreeGame, now: Date = new Date(), locale: st
 export function gameMetaLine(game: FreeGame, now: Date = new Date(), locale: string = formatLocale()): string {
     const dateLabel = gameDateLabel(game, now, locale);
     return dateLabel ? `${platformLabel(game)} · ${dateLabel}` : platformLabel(game);
+}
+
+// "Epic Games · Dec 14" for a game in the Claimed tab.
+export function claimedMetaLine(game: ClaimedGame, now: Date = new Date(), locale: string = formatLocale()): string {
+    return `${platformLabel(game)} · ${shortDate(new Date(game.claimedAt), now, locale)}`;
 }
 
 const HEALTH_LABEL_KEYS: Record<HealthProblem, MessageKey> = {

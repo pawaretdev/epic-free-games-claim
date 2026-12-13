@@ -141,6 +141,15 @@
   "freeGamesTab": {
     "message": "Brezplačne igre"
   },
+  "claimedTab": {
+    "message": "Prevzete"
+  },
+  "claimedEmpty": {
+    "message": "Ni še prevzetih iger."
+  },
+  "claimedUnlistedHint": {
+    "message": "Igre, prevzete pred uvedbo tega seznama, niso prikazane."
+  },
   "autoClaimSwitch": {
     "message": "Samodejni prevzem"
   },

@@ -4,13 +4,14 @@ import { FreeGamesResponse } from "@/entrypoints/types/freeGamesResponse.ts";
 import { FreeGame } from "@/entrypoints/types/freeGame.ts";
 import { Platforms } from "@/entrypoints/enums/platforms.ts";
 import { getStorageItem, getStorageItems, setStorageItem } from "@/entrypoints/hooks/useStorage.ts";
-import { closeCurrentTab, onClaimMessage } from "@/entrypoints/utils/contentMessaging.ts";
+import { closeCurrentTab, confirmClaim, onClaimMessage } from "@/entrypoints/utils/contentMessaging.ts";
 import { detectAndRecordLoginState, recordPrimeMembership } from "@/entrypoints/utils/loginState.ts";
 import {
     claimExternalOfferPage,
     claimOfferCard,
     detectExternalPlatform,
     EXTERNAL_PLATFORM_STORAGE_KEYS,
+    EXTERNAL_PLATFORM_STORE_NAMES,
     excludeCollectedOffers,
     ExternalPlatform,
     extractRedeemCode,
@@ -21,6 +22,7 @@ import {
     isOfferDetailsPage,
     parseExternalOffers,
     parseInternalOffers,
+    parseOfferCard,
     pollFor,
     readAllowedExternalPlatforms,
     readOfferTitle,
@@ -29,7 +31,7 @@ import { recordMissingCode, recordRedeemFallback } from "@/entrypoints/utils/pen
 import { buildRedeemUrl } from "@/entrypoints/utils/gogGiveaway.ts";
 import { buildMicrosoftRedeemUrl } from "@/entrypoints/utils/microsoftRedeem.ts";
 import { buildLegacyRedeemUrl, findLegacyRedeemUrl } from "@/entrypoints/utils/legacyGamesRedeem.ts";
-import { getRndInteger, incrementCounter, realClick, wait, waitForElement, waitForPageLoad } from "@/entrypoints/utils/helpers.ts";
+import { getRndInteger, realClick, wait, waitForElement, waitForPageLoad } from "@/entrypoints/utils/helpers.ts";
 import { runtimeContentScriptOptions } from "@/entrypoints/utils/runtimeContentScripts.ts";
 
 const { matches, runAt, allFrames, registration } = runtimeContentScriptOptions('primegaming');
@@ -169,7 +171,9 @@ export default defineContentScript({
             for (const card of cards) {
                 await wait(getRndInteger(300, 700));
                 const outcome = await claimOfferCard(card, realClick, wait);
-                if (outcome === "claimed") await incrementCounter();
+                if (outcome === "claimed") {
+                    await confirmClaim({ platform: Platforms.PrimeGaming, title: parseOfferCard(card, location.href)?.title });
+                }
                 await wait(getRndInteger(800, 1500));
             }
             await closeCurrentTab();
@@ -215,7 +219,7 @@ export default defineContentScript({
             // until the code is submitted on gog.com/redeem,
             // account.microsoft.com/billing/redeem or promo.legacygames.com
             // (handled by those sites' own content scripts, which do their
-            // own incrementCounter on success). The click still happens here (it surfaces the code
+            // own confirmClaim on success). The click still happens here (it surfaces the code
             // without the user having to find the offer manually).
             const platform = detectExternalPlatform(location.pathname);
             let title: string | undefined;
@@ -248,7 +252,7 @@ export default defineContentScript({
             // Both claim straight into a library (Epic's, or Amazon's own
             // Amazon Games App one) — nothing left to redeem.
             if (platform === "Epic" || platform === "AmazonGames") {
-                await incrementCounter();
+                await confirmClaim({ platform: Platforms.PrimeGaming, title, store: EXTERNAL_PLATFORM_STORE_NAMES[platform] });
                 await closeCurrentTab();
                 return;
             }

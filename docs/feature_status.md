@@ -12,7 +12,8 @@
 | Manual claim | ✅ Implemented | Popup button → background `action: "claim"`. |
 | Platform toggle (Steam/Epic) | ✅ Implemented | `steamCheck` / `epicCheck` storage flags. |
 | Free-games list UI | ✅ Implemented | React popup "Free Games" tab. |
-| Claim counter | ✅ Implemented | `incrementCounter()` → `counter` storage. |
+| Claim counter | ✅ Implemented | `confirmClaim()` → `counter` storage. |
+| Claimed games list | ✅ Implemented | `claimHistory` storage → popup's Claimed tab. Claims made before it was added aren't listed. |
 | Upcoming free games | 🟡 Partial | Epic `futureGames` are stored but surfacing in UI is unconfirmed. **Needs Verification**. |
 | Automated tests | 🟡 Partial | Vitest suite (19 tests) covers storage helpers, `helpers.ts`, and `claimFrequency`. Background/content-script logic still uncovered. |
 

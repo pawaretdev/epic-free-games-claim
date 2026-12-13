@@ -182,6 +182,11 @@ from the repo root (in `checks.yml`).
   `pendingRedemption`; the background uses `savePendingRedemption` / `dropPendingRedemption`; a script writes
   itself only when the background doesn't answer). Overlapping writes from tabs and runs lost claims and codes
   before; PRs #109 and #110 found them, fixed Dec 2026),
+  `claimHistory.ts` (every confirmed claim, newest first, at most 2000, in `claimHistory`: a content script
+  calls `confirmClaim` (`contentMessaging.ts`), and the background's `claimConfirmed` finds the game in that
+  store's list by the tab's address, raises `counter` and adds the entry (`recordClaim`). Only the background
+  writes either key. Never store a redeem page's address: it can hold the code. The popup's third tab,
+  `ClaimedList`, shows it),
   `health.ts` (per-store last-check health shown in the popup's `HealthStatus` and as a red "!" badge:
   "network", "changed" — a store no longer matches the extension — "captcha", or "action" (Epic's
   content gate or Cloudflare's check waits for the user, see `epicPageState.ts`); throw

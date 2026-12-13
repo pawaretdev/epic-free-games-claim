@@ -39,9 +39,7 @@ vi.mock('../utils/indieGalaGiveaway', async (importOriginal) => {
 // tests narrow it per runner via readGrantedAccess. It does not implement the
 // toolbar badge either (any run sets it).
 beforeEach(() => {
-  // Not in fake-browser either; the lifecycle suites below read what it was given.
-  vi.spyOn(fakeBrowser.runtime, 'setUninstallURL' as never).mockResolvedValue(undefined as never);
-  // getManifest throws in fake-browser; the uninstall address reads the version from it.
+  // getManifest throws in fake-browser; the activity log reads the version from it.
   vi.spyOn(fakeBrowser.runtime, 'getManifest' as never).mockReturnValue({ version: '4.1.0' } as never);
   vi.spyOn(fakeBrowser.permissions, 'contains').mockResolvedValue(true as never);
   vi.spyOn(fakeBrowser.action, 'setBadgeText' as never).mockResolvedValue(undefined as never);
@@ -72,8 +70,6 @@ describe('handleInstall', () => {
 
     expect(claims).toBe(0);
     expect(await getStorageItem('lastOpened')).toBeNull();
-    // The version stub reaches setUninstallPage's success path, not its catch.
-    expect(fakeBrowser.runtime.setUninstallURL).toHaveBeenCalledWith(expect.stringContaining('&v=4.1.0&'));
   });
 
   it('waits 30 minutes from install', async () => {
@@ -130,83 +126,19 @@ describe('handleInstall', () => {
     expect(await getStorageItem('firstClaimAt')).not.toBeNull();
   });
 
-  describe('uninstall address', () => {
-    const uninstallUrl = (installed?: string) =>
-      'https://svitspindler.com/uninstall?extension=Free+Game+Claimer&v=4.1.0&browser=chrome&lang=en-US' +
-      (installed ? `&installed=${installed}` : '');
+  // This fork sends nothing to the developer's website on uninstall.
+  it('never sets an uninstall address', async () => {
+    const set = vi.spyOn(fakeBrowser.runtime, 'setUninstallURL' as never).mockResolvedValue(undefined as never);
+    const runner = Object.create(background);
+    runner.listGamesAfterInstall = async () => {};
+    runner.checkIfActiveAndDue = async () => {};
 
-    beforeEach(() => {
-      // One spy per test: calls from the global stub must not count.
-      vi.mocked(fakeBrowser.runtime.setUninstallURL).mockClear();
-    });
+    await runner.handleInstall({ reason: 'install' });
+    await runner.handleInstall({ reason: 'update', previousVersion: '4.1.0' });
+    await runner.handleStartup();
 
-    it('is set on install with today as the install date, before the welcome tab opens', async () => {
-      vi.useFakeTimers();
-      vi.setSystemTime(new Date('2026-12-04T23:30:00Z'));
-      const order: string[] = [];
-      const set = vi.spyOn(fakeBrowser.runtime, 'setUninstallURL' as never).mockImplementation((async () => { order.push('uninstall'); }) as never);
-      vi.spyOn(fakeBrowser.tabs, 'create').mockImplementation((async () => { order.push('tab'); return {}; }) as never);
-      const runner = Object.create(background);
-      runner.listGamesAfterInstall = async () => {};
-
-      await runner.handleInstall({ reason: 'install' });
-      vi.useRealTimers();
-
-      expect(set).toHaveBeenCalledExactlyOnceWith(uninstallUrl('2026-12-04'));
-      expect(order).toEqual(['uninstall', 'tab']);
-      expect(await getStorageItem('installedOn')).toBe('2026-12-04');
-    });
-
-    it('is set again on an update with the saved date, and opens no tab', async () => {
-      await setStorageItem('installedOn', '2026-11-20');
-      const set = vi.spyOn(fakeBrowser.runtime, 'setUninstallURL' as never).mockResolvedValue(undefined as never);
-      const create = vi.spyOn(fakeBrowser.tabs, 'create').mockResolvedValue({} as never);
-      const runner = Object.create(background);
-
-      await runner.handleInstall({ reason: 'update', previousVersion: '4.0.0' });
-
-      expect(set).toHaveBeenCalledExactlyOnceWith(uninstallUrl('2026-11-20'));
-      expect(create).not.toHaveBeenCalled();
-    });
-
-    it('leaves installed out for a user who updated from before the date was saved', async () => {
-      const set = vi.spyOn(fakeBrowser.runtime, 'setUninstallURL' as never).mockResolvedValue(undefined as never);
-      const runner = Object.create(background);
-
-      await runner.handleInstall({ reason: 'update', previousVersion: '3.6.0' });
-
-      expect(set).toHaveBeenCalledExactlyOnceWith(uninstallUrl());
-      expect(String(set.mock.calls[0][0])).not.toContain('undefined');
-    });
-
-    it('is set again when the browser starts', async () => {
-      await setStorageItem('installedOn', '2026-11-20');
-      const set = vi.spyOn(fakeBrowser.runtime, 'setUninstallURL' as never).mockResolvedValue(undefined as never);
-      const create = vi.spyOn(fakeBrowser.tabs, 'create').mockResolvedValue({} as never);
-      const runner = Object.create(background);
-      runner.checkIfActiveAndDue = async () => {};
-
-      await runner.handleStartup();
-
-      expect(set).toHaveBeenCalledExactlyOnceWith(uninstallUrl('2026-11-20'));
-      expect(create).not.toHaveBeenCalled();
-    });
-
-    it('still lists, schedules and opens the tab when the browser refuses the address', async () => {
-      const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
-      vi.spyOn(fakeBrowser.runtime, 'setUninstallURL' as never).mockRejectedValue(new Error('not supported') as never);
-      const create = vi.spyOn(fakeBrowser.tabs, 'create').mockResolvedValue({} as never);
-      const runner = Object.create(background);
-      let listed = 0;
-      runner.listGamesAfterInstall = async () => { listed++; };
-
-      await expect(runner.handleInstall({ reason: 'install' })).resolves.toBeUndefined();
-
-      expect(listed).toBe(1);
-      expect(create).toHaveBeenCalledTimes(1);
-      expect(errors).toHaveBeenCalled();
-      errors.mockRestore();
-    });
+    expect(set).not.toHaveBeenCalled();
+    expect(await getStorageItem('installedOn')).toBeNull();
   });
 
   it('lists the games after install', async () => {

@@ -26,6 +26,7 @@ import {
 } from "@/entrypoints/utils/epicCheckoutTrace.ts";
 import {describeError} from "@/entrypoints/utils/diagnosticText.ts";
 import {finishEpicClaim} from "@/entrypoints/utils/epicClaimEnd.ts";
+import {epicOrderBlock} from "@/entrypoints/utils/epicOrderTotal.ts";
 import {checkoutDeadlineAfterClick, readEpicPurchaseDone} from "@/entrypoints/utils/epicPurchaseDone.ts";
 import {t} from "@/entrypoints/utils/i18n.ts";
 import {
@@ -424,6 +425,7 @@ export default defineContentScript({
             // it mid-transition cancels the purchase and wedges the flow. One
             // click + a generous wait is what actually advances it.
             const clickedLabels = new Set<string>();
+            let tracedBlock: string | null = null;
 
             while (Date.now() < deadline) {
                 const roots = getSearchRoots();
@@ -474,6 +476,15 @@ export default defineContentScript({
                 const confirm = findConfirmButton(roots, pending);
                 if (confirm) {
                     const label = (confirm.textContent ?? '').trim().toLowerCase();
+                    // The total may still be loading, so it's read again until
+                    // the deadline; the claim then ends as unfinished.
+                    const block = epicOrderBlock(confirm, document);
+                    if (block) {
+                        if (block !== tracedBlock) traceStep(`${label}: ${block}`);
+                        tracedBlock = block;
+                        await wait(250);
+                        continue;
+                    }
                     clickedLabels.add(label);
                     console.log(`[claimer] Clicking: "${confirm.textContent?.trim()}"`);
                     traceStep(confirm.textContent?.trim() || label);
